@@ -91,6 +91,7 @@ body.sleeping #app-quit-btn{opacity:0}
 #pad button.del svg{width:40px;vertical-align:middle}
 #pad button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 #pad small{display:none}
+body:not(.platform-ios) #p2{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 body.platform-ios #p2{background:linear-gradient(130deg,#131d3a 0%,#1c2250 14%,#3a2160 30%,#6c1f5c 46%,#9c2250 60%,#b4324f 70%,#8a3550 80%,#285653 92%,#123b3d 100%)}
 body.platform-ios #p2>:first-child{margin-top:calc(13vh + env(safe-area-inset-top));margin-bottom:0}
 body.platform-ios #lockicon{display:block;width:30px;height:30px;margin:0 auto 14px;opacity:.95}
@@ -833,7 +834,7 @@ function initEraser(canvas){
 function show(two){
   code='';$('p1').hidden=two;$('p2').hidden=!two;
   $('next').disabled=days()<0;draw();
-  if(two)armSleep();else disarmSleep();
+  if(two){fsDisabled=false;enterFullscreen();armSleep();}else disarmSleep();
 }
 
 let sleepTimer=null;
