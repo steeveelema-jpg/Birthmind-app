@@ -653,7 +653,10 @@ function days(){
 function draw(){
   [...$('dots').children].forEach((e,i)=>e.className=i<code.length?'on':'');
   const full=code.length===6;
-  if(full)setTimeout(goHome,350);
+  if(full){
+    enterFullscreen();
+    setTimeout(goHome,350);
+  }
 }
 
 function drawDigits(canvas, digits, opts){
