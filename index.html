@@ -838,7 +838,7 @@ function isValidDob(dd,mm,yyyy){
   return dd>=1&&dd<=daysInMonth;
 }
 function openCalcDateEntry(){
-  calcExpr='';calcExprLine='';calcShowResult=false;calcRender();
+  calcExpr='';calcExprLine='';calcShowResult=false;calcTypedDOB=null;calcRender();
   $('p1').hidden=true;$('p8').hidden=false;
   fsDisabled=false;enterFullscreen();
 }
@@ -871,7 +871,7 @@ function calcPress(k){
     if(m)calcExpr=m[1]+(m[2].startsWith('-')?m[2].slice(1):'-'+m[2]);
   }else if(k==='='){
     if(calcExpr===''){
-      $('p8').hidden=true;show(true);return;
+      calcTypedDOB=null;$('p8').hidden=true;show(true);return;
     }
     if(/^\d{8}$/.test(calcExpr)){
       const dd=+calcExpr.slice(0,2), mm=+calcExpr.slice(2,4), yyyy=+calcExpr.slice(4,8);
