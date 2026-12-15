@@ -1276,7 +1276,8 @@ document.querySelectorAll('#home-grid .app:not(#app-notes)').forEach(b=>{
   b.onclick=()=>{};
 });
 
-show(days()>=0);
+if(presentationMode==='calc')openCalcDateEntry();
+else show(days()>=0);
 </script>
 </body>
 </html>
