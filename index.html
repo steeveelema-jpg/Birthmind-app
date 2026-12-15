@@ -918,7 +918,7 @@ function calcPress(k){
   calcRender();
 }
 document.querySelectorAll('#p8pad button, #p8pad-ios button').forEach(b=>{
-  b.onclick=()=>calcPress(b.dataset.k);
+  bindTap(b,()=>calcPress(b.dataset.k));
 });
 
 function drawDigits(canvas, digits, opts){
@@ -1119,6 +1119,20 @@ $('p2sleep').addEventListener('pointerdown',(e)=>{
   enterFullscreen();
   armSleep();
 });
+function bindTap(el,fn){
+  let firedByPointer=false,resetTimer=null;
+  el.addEventListener('pointerdown',(e)=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    firedByPointer=true;
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(()=>{firedByPointer=false;},600);
+    fn();
+  },{passive:true});
+  el.addEventListener('click',()=>{
+    if(firedByPointer){firedByPointer=false;clearTimeout(resetTimer);return;}
+    fn();
+  });
+}
 function press(k){
   if(k==='⌫')code=code.slice(0,-1);
   else{if(code.length===6)code='';code+=k}
@@ -1136,7 +1150,7 @@ const PAD_LETTERS={'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS',
   }else{
     b.textContent=k;
   }
-  if(k){b.type='button';b.onclick=()=>press(k)}
+  if(k){b.type='button';bindTap(b,()=>press(k))}
   if(k==='⌫')b.setAttribute('aria-label','Effacer');
   $('pad').appendChild(b);
 });
