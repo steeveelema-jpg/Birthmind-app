@@ -738,6 +738,24 @@ try{
     try{localStorage.setItem(PHRASE_KEY,$('notephrase').value)}catch(e){}
   });
 }catch(e){}
+function resizeImageFile(file,maxDim,quality){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.naturalWidth,h=img.naturalHeight;
+      const scale=Math.min(1,maxDim/Math.max(w,h));
+      w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      try{resolve(canvas.toDataURL('image/jpeg',quality))}catch(e){reject(e)}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('load failed'))};
+    img.src=url;
+  });
+}
 try{
   const existingShot=localStorage.getItem(SHOT_KEY);
   if(existingShot){
@@ -752,15 +770,15 @@ try{
   $('homeshot').onchange=()=>{
     const f=$('homeshot').files[0];
     if(!f)return;
-    const r=new FileReader();
-    r.onload=()=>{
-      try{localStorage.setItem(SHOT_KEY,r.result)}catch(e){}
-      $('homeshot-preview').src=r.result;
+    resizeImageFile(f,1280,0.75).then(dataUrl=>{
+      let ok=true;
+      try{localStorage.setItem(SHOT_KEY,dataUrl)}catch(e){ok=false}
+      if(!ok){alert("Cette photo est trop lourde pour être enregistrée. Essayez une autre photo.");return;}
+      $('homeshot-preview').src=dataUrl;
       $('homeshot-preview').hidden=false;
       $('homeshot-btn').textContent='Changer la photo';
       $('homeshot-remove').hidden=false;
-    };
-    r.readAsDataURL(f);
+    }).catch(()=>{alert("Impossible de lire cette photo.")});
   };
   $('homeshot-remove').onclick=()=>{
     try{localStorage.removeItem(SHOT_KEY)}catch(e){}
@@ -798,16 +816,16 @@ try{
   $('pinbg').onchange=()=>{
     const f=$('pinbg').files[0];
     if(!f)return;
-    const r=new FileReader();
-    r.onload=()=>{
-      try{localStorage.setItem(PIN_BG_KEY,r.result)}catch(e){}
-      $('pinbg-preview').src=r.result;
+    resizeImageFile(f,1080,0.72).then(dataUrl=>{
+      let ok=true;
+      try{localStorage.setItem(PIN_BG_KEY,dataUrl)}catch(e){ok=false}
+      if(!ok){alert("Cette photo est trop lourde pour être enregistrée. Essayez une autre photo.");return;}
+      $('pinbg-preview').src=dataUrl;
       $('pinbg-preview').hidden=false;
       $('pinbg-btn').textContent='Changer la photo';
       $('pinbg-remove').hidden=false;
       applyPinBg();
-    };
-    r.readAsDataURL(f);
+    }).catch(()=>{alert("Impossible de lire cette photo.")});
   };
   $('pinbg-remove').onclick=()=>{
     try{localStorage.removeItem(PIN_BG_KEY)}catch(e){}
